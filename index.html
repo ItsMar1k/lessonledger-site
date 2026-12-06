@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LessonLedger — Tutor Planner</title>
+<meta name="description" content="LessonLedger is a simple business app for private tutors and teachers: lessons, prepaid packages, cancellations, payments and expenses in one place. Offline and private.">
+<meta property="og:title" content="LessonLedger — Tutor Planner">
+<meta property="og:description" content="Lessons, packages & payments for private teachers. Offline, private, no account.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#111B33">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111B33; --ink-mid: #1E325C; --ink-hi: #263F73;
+    --text: #0F172A; --soft: #475569; --faint: #8A94A6;
+    --paper: #F6F7F9; --card: #FFFFFF; --line: #E2E8F0; --subtle: #EEF1F6;
+    --gold: #F2B01E; --gold-deep: #D99B12; --gold-soft: #FEF7E6;
+    --green: #0D7A4E; --green-soft: #ECFDF5;
+    --red: #C81E1E; --red-soft: #FEF2F2;
+    --radius: 22px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  .nav { position: absolute; inset: 0 0 auto 0; z-index: 5; }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { color: #CBD5E1; text-decoration: none; font-size: 15px; font-weight: 500; }
+  .nav-links a:hover { color: #fff; }
+
+  /* hero */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: radial-gradient(1200px 500px at 85% -10%, rgba(242,176,30,0.22), transparent 60%),
+                linear-gradient(145deg, var(--ink) 0%, var(--ink-mid) 60%, var(--ink-hi) 100%);
+    padding: 140px 0 0;
+  }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: end; }
+  .hero-copy { padding-bottom: 96px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 13px; font-weight: 600; color: #E2E8F0; letter-spacing: 0.01em;
+  }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(242,176,30,0.2); }
+  h1 { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.04; letter-spacing: -0.035em; margin: 22px 0 18px; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lead { font-size: 19px; color: #CBD5E1; max-width: 520px; margin: 0 0 32px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border-radius: 14px;
+    font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); color: var(--ink); box-shadow: 0 10px 30px -10px rgba(242,176,30,0.7); }
+  .btn-ghost { color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+  .btn svg { width: 20px; height: 20px; }
+  .note { margin-top: 16px; font-size: 14px; color: #94A3B8; }
+
+  .phones { position: relative; height: 560px; }
+  .phone {
+    position: absolute; width: 270px; border-radius: 40px; padding: 10px; background: #0B1222;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.55), inset 0 0 0 1.5px rgba(255,255,255,0.12);
+  }
+  .phone img { border-radius: 31px; aspect-ratio: 536 / 1162; object-fit: cover; object-position: top; }
+  .phone.front { right: 150px; bottom: -120px; z-index: 2; }
+  .phone.back { right: -10px; bottom: -60px; transform: rotate(6deg); opacity: 0.92; }
+
+  /* sections */
+  section { padding: 104px 0; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-deep); margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 3.6vw, 42px); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 16px; font-weight: 800; }
+  .sub { color: var(--soft); max-width: 620px; margin: 0; font-size: 18px; }
+  .head { margin-bottom: 52px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-deep); margin-bottom: 18px; }
+  .ico svg { width: 22px; height: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--soft); font-size: 16px; }
+
+  /* showcase */
+  .showcase { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .shot figure { margin: 0; }
+  .shot .frame { border-radius: 30px; padding: 8px; background: var(--ink); box-shadow: 0 24px 48px -24px rgba(17,27,51,0.45); }
+  .shot img { border-radius: 23px; aspect-ratio: 536 / 1162; object-fit: cover; object-position: top; }
+  .shot figcaption { margin-top: 16px; }
+  .shot b { display: block; font-size: 16px; }
+  .shot span { color: var(--soft); font-size: 15px; }
+
+  /* split */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .checks { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; }
+  .checks li::before {
+    content: ""; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%;
+    background: var(--green-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D7A4E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat;
+  }
+  .stat-card {
+    border-radius: 28px; padding: 36px; color: #fff;
+    background: linear-gradient(145deg, var(--ink) 0%, var(--ink-mid) 60%, var(--ink-hi) 100%);
+    box-shadow: 0 30px 60px -30px rgba(17,27,51,0.6);
+  }
+  .stat-card small { color: #94A3B8; font-weight: 600; font-size: 14px; }
+  .stat-card .big { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 6px; }
+  .stat-card .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .stat-card .row b { display: block; font-size: 24px; }
+  .gold { color: var(--gold); }
+  .bar { height: 8px; border-radius: 8px; background: rgba(255,255,255,0.14); margin-top: 22px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 64%; background: var(--gold); border-radius: 8px; }
+
+  /* privacy band */
+  .privacy { background: var(--ink); color: #fff; }
+  .privacy .grid .card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
+  .privacy .card p, .privacy .sub { color: #94A3B8; }
+  .privacy .ico { background: rgba(242,176,30,0.14); color: var(--gold); }
+
+  /* pricing */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 860px; }
+  .plan { padding: 34px; }
+  .plan.pro { border: 2px solid var(--gold); position: relative; }
+  .plan .tag { position: absolute; top: -13px; left: 28px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.04em; }
+  .plan h3 { font-size: 22px; }
+  .plan .price { font-size: 15px; color: var(--soft); margin: 4px 0 18px; }
+  .plan ul { margin: 0; padding-left: 18px; color: var(--soft); display: grid; gap: 8px; font-size: 16px; }
+  .fine { color: var(--faint); font-size: 14px; margin-top: 22px; max-width: 860px; }
+
+  /* faq */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; }
+  details + details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--gold-deep); font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--soft); margin: 12px 0 0; }
+  .faq { max-width: 780px; }
+
+  /* final cta */
+  .final { text-align: center; }
+  .final .box {
+    border-radius: 32px; padding: 64px 28px; color: #fff;
+    background: radial-gradient(700px 300px at 50% -20%, rgba(242,176,30,0.25), transparent 70%),
+                linear-gradient(145deg, var(--ink) 0%, var(--ink-mid) 60%, var(--ink-hi) 100%);
+  }
+  .final img { width: 76px; height: 76px; border-radius: 20px; margin: 0 auto 22px; }
+  .final .sub { color: #CBD5E1; margin: 0 auto 30px; }
+  .final .cta { justify-content: center; }
+
+  footer { padding: 40px 0 56px; color: var(--soft); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; justify-content: space-between; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 960px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero-copy { padding-bottom: 24px; }
+    .phones { height: 420px; }
+    .phone { width: 220px; }
+    .phone.front { right: auto; left: calc(50% - 170px); bottom: -150px; }
+    .phone.back { right: calc(50% - 200px); bottom: -110px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .shots { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 16px; }
+    .nav-links { display: none; }
+    .hero { padding-top: 112px; }
+    .lead { font-size: 17px; }
+    section { padding: 72px 0; }
+    .grid, .plans { grid-template-columns: 1fr; }
+    .shots { gap: 14px; }
+    .shot .frame { border-radius: 22px; padding: 5px; }
+    .shot img { border-radius: 18px; }
+    .phones { height: 360px; }
+    .phone { width: 190px; border-radius: 32px; padding: 8px; }
+    .phone img { border-radius: 25px; }
+    .phone.front { left: calc(50% - 150px); }
+    .phone.back { right: calc(50% - 165px); }
+    .stat-card { padding: 26px; }
+    .stat-card .big { font-size: 44px; }
+    .final .box { padding: 48px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">LessonLedger</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="pill"><i></i>Android · coming soon to Google Play</span>
+      <h1>The business side of tutoring, <em>finally simple.</em></h1>
+      <p class="lead">LessonLedger keeps your lessons, prepaid packages, cancellations and payments in one place — so you always know who has paid, who owes you, and what you really earn.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="https://groups.google.com/g/lessonledger-testers">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2c-.3.3-.5.8-.5 1.4v16.8c0 .6.2 1.1.5 1.4l.1.1 9.4-9.4v-.2L3.7 2.1l-.1.1zm12.6 12.6-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1-.1-.1zm-.1.1L12.9 12 3.6 21.8c.4.4.9.4 1.6.1l10.9-6.2m0-11.8L5.2 1.7c-.7-.4-1.2-.3-1.6.1L12.9 12l3.2-3.2z"/></svg>
+          Join the Android beta
+        </a>
+        <a class="btn btn-ghost" href="#features">See what it does</a>
+      </div>
+      <p class="note">Free for up to 5 students · No account · Works offline</p>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><img src="assets/screens/07-money-top.jpg" alt=""></div>
+      <div class="phone front"><img src="assets/screens/02-today.jpg" alt=""></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Built for private teachers</p>
+        <h2>Mark a lesson in one tap. The rest updates itself.</h2>
+        <p class="sub">For tutors, music teachers, language teachers and coaches who are tired of spreadsheets, notebooks and chasing payments.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <h3>Today at a glance</h3>
+          <p>Every lesson of the day, who has paid and who owes you. Weekly schedules fill your calendar automatically.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></div>
+          <h3>Prepaid packages</h3>
+          <p>Packages work like a punch card — always see how many lessons are left and when it's time to renew.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Fair cancellation rules</h3>
+          <p>Set your late-cancellation window once. Late cancellations and no-shows are counted automatically.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <h3>Payments & reminders</h3>
+          <p>Track balances and debts, then send a polite reminder or a PDF receipt via WhatsApp, SMS or any app.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Know your real income</h3>
+          <p>Real hourly rate, money lost to cancellations, expenses and net profit, monthly goals and reports.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
+          <h3>Progress for parents</h3>
+          <p>Homework with due dates, goals and achievements, plus PDF progress reports to share with parents.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" class="showcase">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Inside the app</p>
+        <h2>Calm, clear and fast.</h2>
+        <p class="sub">Designed to be used between lessons — big numbers, clear statuses, nothing you don't need.</p>
+      </div>
+      <div class="shots">
+        <div class="shot"><figure><div class="frame"><img src="assets/screens/02-today.jpg" alt="Today screen with lessons and payment statuses" loading="lazy"></div><figcaption><b>Today</b><span>Lessons, statuses, who owes you</span></figcaption></figure></div>
+        <div class="shot"><figure><div class="frame"><img src="assets/screens/05-student-profile.jpg" alt="Student profile with balance and packages" loading="lazy"></div><figcaption><b>Student profile</b><span>Balance, packages, schedule</span></figcaption></figure></div>
+        <div class="shot"><figure><div class="frame"><img src="assets/screens/07-money-top.jpg" alt="Money screen with monthly earnings" loading="lazy"></div><figcaption><b>Money</b><span>Earned, received, expected</span></figcaption></figure></div>
+        <div class="shot"><figure><div class="frame"><img src="assets/screens/09-insights.jpg" alt="Insights with real hourly rate" loading="lazy"></div><figcaption><b>Insights</b><span>Hourly rate and students at risk</span></figcaption></figure></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Grow your practice</p>
+        <h2>See the numbers that actually matter.</h2>
+        <p class="sub">Most teachers guess what they earn. LessonLedger shows it — and helps you decide what to change.</p>
+        <ul class="checks">
+          <li>Real hourly rate after cancellations</li>
+          <li>Raise prices in one tap and preview the effect first</li>
+          <li>Students at risk of leaving, before they leave</li>
+          <li>Several currencies with daily exchange rates</li>
+          <li>CSV export for your accountant</li>
+        </ul>
+      </div>
+      <div class="stat-card" role="img" aria-label="Example: earned this month 301 dollars">
+        <small>Earned this month</small>
+        <div class="big">$301</div>
+        <small>14 paid lessons · 6 cancelled</small>
+        <div class="bar"><i></i></div>
+        <div class="row">
+          <div><small>Received</small><b>$225</b></div>
+          <div><small>Expected by month end</small><b class="gold">+$156</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" class="privacy">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Private by design</p>
+        <h2>Your records stay on your phone.</h2>
+        <p class="sub">No account, no ads, no tracking. We don't run servers that store your students' data.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+          <h3>Stored on device</h3>
+          <p>All lessons, students and payments live in a local database on your phone and work fully offline.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>App lock</h3>
+          <p>Optional fingerprint or face unlock keeps your records private if someone picks up your phone.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+          <h3>Your backups</h3>
+          <p>Export a backup file whenever you like and get gentle reminders so you never lose your data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Pricing</p>
+        <h2>Start free. Upgrade when you grow.</h2>
+        <p class="sub">The core of LessonLedger is free. Pro is for teachers who want the full business toolkit.</p>
+      </div>
+      <div class="plans">
+        <div class="card plan">
+          <h3>Free</h3>
+          <p class="price">Forever</p>
+          <ul>
+            <li>Up to 5 students</li>
+            <li>Lessons, schedule and reminders</li>
+            <li>Packages, payments and debts</li>
+            <li>Backups and 13 languages</li>
+          </ul>
+        </div>
+        <div class="card plan pro">
+          <span class="tag">PRO</span>
+          <h3>LessonLedger Pro</h3>
+          <p class="price">Monthly or yearly · 7-day free trial on the yearly plan</p>
+          <ul>
+            <li>Unlimited students</li>
+            <li>Insights, price raise and expenses</li>
+            <li>PDF progress reports and full history</li>
+            <li>Lesson alarm, package templates and app lock</li>
+          </ul>
+        </div>
+      </div>
+      <p class="fine">Subscriptions are sold through Google Play and billed to your Google account. Prices are shown in the app in your local currency. Cancel anytime in Google Play.</p>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Who is LessonLedger for?</summary>
+          <p>Private tutors, music and language teachers, coaches and anyone who teaches individual lessons and gets paid per lesson or per package.</p>
+        </details>
+        <details>
+          <summary>Do I need to create an account?</summary>
+          <p>No. Open the app and start adding students. Your data is stored only on your phone.</p>
+        </details>
+        <details>
+          <summary>Is it available on iPhone?</summary>
+          <p>LessonLedger is launching on Android (Google Play) first. An iOS version may follow.</p>
+        </details>
+        <details>
+          <summary>How do I move my data to a new phone?</summary>
+          <p>Export a backup in Settings, move the file to your new phone and restore it there.</p>
+        </details>
+        <details>
+          <summary>How can I contact you?</summary>
+          <p>Email <a href="mailto:wordnestly.edu@gmail.com">wordnestly.edu@gmail.com</a> or use “Send feedback” in the app's Settings.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" style="padding-top:0">
+    <div class="wrap">
+      <div class="box">
+        <img src="assets/icon.png" alt="LessonLedger icon">
+        <h2>Spend less time on admin.<br>More time teaching.</h2>
+        <p class="sub">LessonLedger is in beta on Android. Join the test and help shape the app.</p>
+        <div class="cta">
+          <a class="btn btn-gold" href="https://groups.google.com/g/lessonledger-testers">Join the Android beta</a>
+          <a class="btn btn-ghost" href="mailto:wordnestly.edu@gmail.com">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 LessonLedger · Independent developer · <a href="mailto:wordnestly.edu@gmail.com">wordnestly.edu@gmail.com</a></div>
+    <nav>
+      <a href="https://sites.google.com/view/lessonledgerapp/privacy-policy">Privacy Policy</a>
+      <a href="https://sites.google.com/view/lessonledgerapp/terms-of-use">Terms of Use</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
